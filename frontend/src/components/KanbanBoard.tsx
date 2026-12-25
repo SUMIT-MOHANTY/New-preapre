@@ -3,7 +3,7 @@ import { KanbanColumn } from './KanbanColumn';
 import { SearchBar } from './SearchBar';
 import { CreateCardModal } from './CreateCardModal';
 import { useCards } from '../hooks/useCards';
-import type { Card, CardStatus } from '../types/card';
+import type { Card, CardStatus, CardCreate, CardUpdate } from '../types/card';
 
 const COLUMNS: { title: string; status: CardStatus }[] = [
   { title: 'To Do', status: 'todo' },
@@ -67,11 +67,11 @@ export function KanbanBoard() {
     setEditingCard(null);
   };
 
-  const handleModalSubmit = async (cardData: { title: string; description?: string; priority: 'low' | 'medium' | 'high'; status: CardStatus }) => {
+  const handleModalSubmit = async (cardData: CardCreate | CardUpdate) => {
     if (editingCard) {
-      await editCard(editingCard.id, cardData);
+      await editCard(editingCard.id, cardData as CardUpdate);
     } else {
-      await addCard(cardData);
+      await addCard(cardData as CardCreate);
     }
   };
 
