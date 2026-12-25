@@ -1,5 +1,5 @@
 import { useState, useEffect, FormEvent } from 'react';
-import type { CardCreate, CardUpdate, Card } from '../types/card';
+import type { CardCreate, CardUpdate, Card, CardStatus, CardPriority } from '../types/card';
 
 interface CreateCardModalProps {
   isOpen: boolean;
@@ -11,8 +11,8 @@ interface CreateCardModalProps {
 export function CreateCardModal({ isOpen, onClose, onSubmit, card }: CreateCardModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
-  const [status, setStatus] = useState<'todo' | 'in_progress' | 'done'>('todo');
+  const [priority, setPriority] = useState<CardPriority>('medium');
+  const [status, setStatus] = useState<CardStatus>('todo');
   const [errors, setErrors] = useState<{ title?: string }>({});
 
   const isEditMode = !!card;
@@ -117,7 +117,7 @@ export function CreateCardModal({ isOpen, onClose, onSubmit, card }: CreateCardM
             <select
               id="priority"
               value={priority}
-              onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}
+              onChange={(e) => setPriority(e.target.value as CardPriority)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="low">Low</option>
@@ -134,7 +134,7 @@ export function CreateCardModal({ isOpen, onClose, onSubmit, card }: CreateCardM
             <select
               id="status"
               value={status}
-              onChange={(e) => setStatus(e.target.value as 'todo' | 'in_progress' | 'done')}
+              onChange={(e) => setStatus(e.target.value as CardStatus)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="todo">To Do</option>

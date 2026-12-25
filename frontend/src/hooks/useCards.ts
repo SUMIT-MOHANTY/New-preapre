@@ -3,7 +3,7 @@
  * Provides CRUD operations with loading and error states
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import type { Card, CardCreate, CardUpdate, CardStatus } from '../types/card';
 import {
   getCards,
@@ -12,8 +12,8 @@ import {
   deleteCard,
   moveCard as moveCardService,
   GetCardsFilter,
-  ApiError,
 } from '../services/cards';
+import { ApiError } from '../services/api';
 
 interface UseCardsReturn {
   cards: Card[];
@@ -24,6 +24,7 @@ interface UseCardsReturn {
   editCard: (id: number, card: CardUpdate) => Promise<void>;
   removeCard: (id: number) => Promise<void>;
   moveCard: (id: number, newStatus: CardStatus) => Promise<void>;
+  refreshCards: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -42,7 +43,7 @@ export function useCards(): UseCardsReturn {
     try {
       const data = await getCards(filters);
       setCards(data);
-    } catch (err) {
+    } catch (err: unknown) {
       const message = err instanceof ApiError ? err.message : 'Failed to fetch cards';
       setError(message);
       console.error('Error fetching cards:', err);
@@ -51,13 +52,17 @@ export function useCards(): UseCardsReturn {
     }
   }, []);
 
+  const refreshCards = useCallback(async () => {
+    await fetchCards();
+  }, [fetchCards]);
+
   const addCard = useCallback(async (card: CardCreate) => {
     setLoading(true);
     setError(null);
     try {
       const newCard = await createCard(card);
       setCards((prev) => [...prev, newCard]);
-    } catch (err) {
+    } catch (err: unknown) {
       const message = err instanceof ApiError ? err.message : 'Failed to create card';
       setError(message);
       console.error('Error creating card:', err);
@@ -75,7 +80,7 @@ export function useCards(): UseCardsReturn {
       setCards((prev) =>
         prev.map((c) => (c.id === id ? updatedCard : c))
       );
-    } catch (err) {
+    } catch (err: unknown) {
       const message = err instanceof ApiError ? err.message : 'Failed to update card';
       setError(message);
       console.error('Error updating card:', err);
@@ -91,7 +96,7 @@ export function useCards(): UseCardsReturn {
     try {
       await deleteCard(id);
       setCards((prev) => prev.filter((c) => c.id !== id));
-    } catch (err) {
+    } catch (err: unknown) {
       const message = err instanceof ApiError ? err.message : 'Failed to delete card';
       setError(message);
       console.error('Error deleting card:', err);
@@ -103,16 +108,16 @@ export function useCards(): UseCardsReturn {
 
   const moveCardHandler = useCallback(async (id: number, newStatus: CardStatus) => {
     setError(null);
+    // Optimistically update UI
+    setCards((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
+    );
     try {
-      // Optimistic update
-      setCards((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
-      );
       const updatedCard = await moveCardService(id, newStatus);
       setCards((prev) =>
         prev.map((c) => (c.id === id ? updatedCard : c))
       );
-    } catch (err) {
+    } catch (err: unknown) {
       // Revert on error
       fetchCards();
       const message = err instanceof ApiError ? err.message : 'Failed to move card';
@@ -131,6 +136,7 @@ export function useCards(): UseCardsReturn {
     editCard,
     removeCard,
     moveCard: moveCardHandler,
+    refreshCards,
     clearError,
   };
 }

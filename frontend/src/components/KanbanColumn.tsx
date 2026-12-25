@@ -5,9 +5,9 @@ interface KanbanColumnProps {
   title: string;
   status: CardStatus;
   cards: Card[];
-  onEdit: (card: Card) => void;
-  onDelete: (id: number) => void;
-  onMove: (id: number, newStatus: CardStatus) => void;
+  onCardEdit: (card: Card) => void;
+  onCardDelete: (id: number) => void;
+  onCardMove: (id: number, newStatus: CardStatus) => void;
 }
 
 const statusColors: Record<CardStatus, { bg: string; border: string; header: string }> = {
@@ -34,7 +34,7 @@ const statusIcons: Record<CardStatus, string> = {
   done: '✅',
 };
 
-export function KanbanColumn({ title, status, cards, onEdit, onDelete, onMove }: KanbanColumnProps) {
+export function KanbanColumn({ title, status, cards, onCardEdit, onCardDelete, onCardMove }: KanbanColumnProps) {
   const colors = statusColors[status];
 
   return (
@@ -61,9 +61,9 @@ export function KanbanColumn({ title, status, cards, onEdit, onDelete, onMove }:
             <KanbanCard
               key={card.id}
               card={card}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onMove={onMove}
+              onEdit={onCardEdit}
+              onDelete={onCardDelete}
+              onMove={onCardMove}
             />
           ))
         )}

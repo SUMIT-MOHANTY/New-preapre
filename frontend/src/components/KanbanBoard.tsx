@@ -16,13 +16,14 @@ export function KanbanBoard() {
     cards,
     loading,
     error,
-    createCard,
-    updateCard,
-    deleteCard,
+    addCard,
+    editCard,
+    removeCard,
     refreshCards,
     moveCard,
   } = useCards();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<Card | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Filter cards by search query
@@ -52,6 +53,28 @@ export function KanbanBoard() {
     moveCard(cardId, newStatus);
   };
 
+  const handleCardEdit = (card: Card) => {
+    setEditingCard(card);
+    setIsModalOpen(true);
+  };
+
+  const handleCardDelete = (cardId: number) => {
+    removeCard(cardId);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingCard(null);
+  };
+
+  const handleModalSubmit = async (cardData: { title: string; description?: string; priority: 'low' | 'medium' | 'high'; status: CardStatus }) => {
+    if (editingCard) {
+      await editCard(editingCard.id, cardData);
+    } else {
+      await addCard(cardData);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       {/* Header */}
@@ -59,7 +82,10 @@ export function KanbanBoard() {
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-3xl font-bold text-gray-900">PulseBoard</h1>
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              setEditingCard(null);
+              setIsModalOpen(true);
+            }}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
           >
             + Add Card
@@ -98,21 +124,19 @@ export function KanbanBoard() {
             status={column.status}
             cards={cardsByColumn[column.status] || []}
             onCardMove={handleCardMove}
-            onCardUpdate={updateCard}
-            onCardDelete={deleteCard}
+            onCardEdit={handleCardEdit}
+            onCardDelete={handleCardDelete}
           />
         ))}
       </div>
 
-      {/* Create Card Modal */}
+      {/* Create/Edit Card Modal */}
       {isModalOpen && (
         <CreateCardModal
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onSubmit={async (cardData) => {
-            await createCard(cardData);
-            setIsModalOpen(false);
-          }}
+          onClose={handleCloseModal}
+          onSubmit={handleModalSubmit}
+          card={editingCard}
         />
       )}
     </div>
