@@ -8,13 +8,16 @@ from app.schemas.card import CardCreate, CardUpdate
 def get_cards_filtered(
     db: Session,
     status: Optional[str] = None,
+    priority: Optional[str] = None,
     query: Optional[str] = None
 ) -> List[Card]:
-    """Get cards with optional filtering by status and search query on title/description."""
+    """Get cards with optional filtering by status, priority, and search query on title/description."""
     db_query = db.query(Card)
     
     if status:
         db_query = db_query.filter(Card.status == status)
+    if priority:
+        db_query = db_query.filter(Card.priority == priority)
     if query:
         search_filter = f"%{query}%"
         db_query = db_query.filter(
