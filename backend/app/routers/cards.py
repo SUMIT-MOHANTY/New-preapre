@@ -4,7 +4,7 @@ from typing import List, Optional
 
 from app.database import get_db
 from app.schemas import CardCreate, CardUpdate, CardResponse
-from app.crud.card import create_card, get_card, get_cards, update_card, delete_card
+from app.crud.card import create_card, get_card_by_id, get_cards_filtered, update_card, delete_card
 
 router = APIRouter(prefix="/api/cards", tags=["cards"])
 
@@ -16,13 +16,13 @@ def list_cards(
     db: Session = Depends(get_db)
 ):
     """List all cards with optional filtering by status and priority."""
-    return get_cards(db, status=status, priority=priority)
+    return get_cards_filtered(db, status=status, priority=priority)
 
 
 @router.get("/{card_id}", response_model=CardResponse)
 def retrieve_card(card_id: int, db: Session = Depends(get_db)):
     """Get a single card by ID."""
-    card = get_card(db, card_id)
+    card = get_card_by_id(db, card_id)
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
     return card
@@ -37,7 +37,7 @@ def create_new_card(card: CardCreate, db: Session = Depends(get_db)):
 @router.patch("/{card_id}", response_model=CardResponse)
 def update_existing_card(card_id: int, card: CardUpdate, db: Session = Depends(get_db)):
     """Partially update a card."""
-    existing = get_card(db, card_id)
+    existing = get_card_by_id(db, card_id)
     if not existing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
     return update_card(db, card_id, card)
@@ -46,7 +46,7 @@ def update_existing_card(card_id: int, card: CardUpdate, db: Session = Depends(g
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_existing_card(card_id: int, db: Session = Depends(get_db)):
     """Delete a card."""
-    existing = get_card(db, card_id)
+    existing = get_card_by_id(db, card_id)
     if not existing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
     delete_card(db, card_id)
