@@ -1,0 +1,62 @@
+# Docker Compose Configuration for PulseBoard
+# Multi-service orchestration for FastAPI backend and React frontend
+
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pulseboard-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist SQLite database in named volume
+      - kanban-data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/kanban.db
+      - CORS_ORIGINS=http://localhost:80,http://frontend:80,http://localhost:5173
+      - LOG_LEVEL=info
+    networks:
+      - pulseboard-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pulseboard-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      # VITE_API_URL is used at build time, /api works with nginx proxy
+      - VITE_API_URL=/api
+    networks:
+      - pulseboard-net
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/nginx-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  kanban-data:
+    driver: local
+    name: pulseboard-kanban-data
+
+networks:
+  pulseboard-net:
+    driver: bridge
+    name: pulseboard-net
